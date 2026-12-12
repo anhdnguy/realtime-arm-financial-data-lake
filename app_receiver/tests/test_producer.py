@@ -111,6 +111,26 @@ def test_control_and_other_messages_are_not_trades_and_not_bad():
     assert bad == []
 
 
+CORRECTION = {"T": "c", "S": "FAKEPACA", "t": "2026-10-22T01:00:05Z",
+              "oi": 1, "op": 100, "os": 1, "ci": 2, "cp": 101, "cs": 1}
+CANCEL = {"T": "x", "S": "FAKEPACA", "t": "2026-10-22T01:00:06Z", "i": 1, "p": 100, "s": 1, "a": "C"}
+
+
+def test_corrections_and_cancels_are_forwarded_with_trades():
+    trades, bad, _ = parse_frame(frame(trade(0), CORRECTION, CANCEL))
+
+    assert trades == [trade(0), CORRECTION, CANCEL]
+    assert bad == []
+
+
+@pytest.mark.parametrize("message", [dict(CORRECTION, S=None), dict(CANCEL, t=None)])
+def test_correction_or_cancel_missing_s_or_t_is_bad(message):
+    trades, [(record, _)], _ = parse_frame(frame(trade(0), message))
+
+    assert trades == [trade(0)]
+    assert record == message
+
+
 @pytest.mark.parametrize("code, msg", [(402, "auth failed"), (406, "connection limit exceeded")])
 def test_error_message_raises(code, msg):
     with pytest.raises(AlpacaError) as info:

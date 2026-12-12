@@ -64,6 +64,7 @@ def parse_frame(raw):
     for the DLQ. authenticated is True if any message in the frame is Alpaca's
     "authenticated" success: the connection is good, so the backoff can reset.
     - Frame is not valid JSON, or not a list: the whole frame is bad.
+    - Trades (t), corrections (c) and cancels/errors (x) are all returned as trades.
     - A bad trade inside a good frame: only that message is bad.
     - T == "error": raises AlpacaError.
     - success / subscription: logged. Other types (quotes, bars, ...): ignored.
@@ -87,7 +88,8 @@ def parse_frame(raw):
             continue
 
         kind = message["T"]
-        if kind == "t":
+        # Trades, corrections, cancels/errors: all go to the trades topic, in arrival order.
+        if kind in ("t", "c", "x"):
             problem = trade_problem(message)
             if problem:
                 bad.append((message, ValueError(problem)))

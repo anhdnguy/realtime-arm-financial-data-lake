@@ -129,6 +129,20 @@ async def test_consumer_keys_each_trade_by_its_ticker():
     assert p.keys == ["AAA", "BBB"]
 
 
+@pytest.mark.parametrize("kind", ["c", "x"])
+async def test_correction_or_cancel_is_sent_but_does_not_move_the_mark(kind):
+    # The mark is a point on the trade timeline (backfill starts there); only trades move it.
+    p = Pipeline()
+    other = dict(trade(5), T=kind)
+    records = [trade(0), other]
+    stop_after(p.shutdown, 0.05)
+
+    await asyncio.wait_for(p.run(feed(p.queue, records)), timeout=5)
+
+    assert [e for e in p.log.events if e[0] == "kafka"] == [("kafka", trade(0)["t"]), ("kafka", other["t"])]
+    assert p.log.events[-1] == ("final_save", trade(0)["t"])
+
+
 async def test_consumer_crash_still_saves_marks_and_exits_1():
     p = Pipeline(send_errors={2: KafkaException(KafkaError(KafkaError.TOPIC_AUTHORIZATION_FAILED))})
 

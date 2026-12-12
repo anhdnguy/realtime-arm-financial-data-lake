@@ -45,7 +45,10 @@ async def consumer(
             # Key = ticker: one ticker -> one partition, kept in order.
             status = await retry(partial(put_record, data["S"], data), shutdown_event)
             if status:
-                latest_mark[data["S"]] = data["t"]
+                # Only trades move the mark: it's a point on the trade timeline,
+                # and backfill asks Alpaca for trades after it.
+                if data["T"] == "t":
+                    latest_mark[data["S"]] = data["t"]
             else:
                 discarding = True
 

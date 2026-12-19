@@ -90,7 +90,7 @@ services:
       KAFKA_TOPIC: ${KAFKA_TOPIC:-trades}  # same default as kafka-init, so they can't drift
       KAFKA_HEARTBEAT_TOPIC: ${KAFKA_HEARTBEAT_TOPIC:-heartbeat}  # same here
       DYNAMODB_TABLE_NAME: ${DYNAMODB_TABLE_NAME}
-      S3_BUCKET: ${S3_BUCKET}
+      S3_BUCKET: ${S3_BUCKET_DLQ}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     networks:
       - shared-network
@@ -110,6 +110,7 @@ services:
       KAFKA_TOPIC: ${KAFKA_TOPIC:-trades}
       DYNAMODB_TABLE_NAME: ${DYNAMODB_TABLE_NAME}
       S3_BUCKET: ${S3_BUCKET}
+      S3_BUCKET_DLQ: ${S3_BUCKET_DLQ}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     networks:
       - shared-network
